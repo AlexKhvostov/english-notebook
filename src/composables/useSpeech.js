@@ -19,20 +19,21 @@ export function useSpeech() {
     }
     status.value = ''
   }
-  function play(text) {
+  function play(text, language = 'en-US') {
     activeStop?.()
     const synth = window.speechSynthesis
     const voices = synth?.getVoices() || []
-    const voice = voices.find(v => /^en([-_]|$)/i.test(v.lang))
+    const prefix = language.split('-')[0].toLowerCase()
+    const voice = voices.find(v => v.lang.toLowerCase().split(/[-_]/)[0] === prefix)
     if (!synth || !window.SpeechSynthesisUtterance || (voices.length && !voice)) {
-      status.value = 'Английский голос недоступен. Проверь настройки устройства.'
+      status.value = 'Голос для этого языка недоступен. Проверь настройки устройства.'
       return
     }
     active = true
     const attempt = ++generation
     activeStop = stop
     const phrase = new SpeechSynthesisUtterance(text.replace(/\s*…/g, '').replace(/\s*\/\s*/g, ', '))
-    phrase.lang = voice?.lang || 'en-US'
+    phrase.lang = voice?.lang || language
     if (voice) phrase.voice = voice
     status.value = 'Запускаю озвучивание…'
     timer = setTimeout(() => {

@@ -1,4 +1,13 @@
 {
+  "profile": {
+    "name": "Алексей",
+    "occupation": "Системный и бизнес-аналитик в IT",
+    "interests": [
+      "Бытовое общение",
+      "Поездки",
+      "Рабочий английский"
+    ]
+  },
   "words": [
     {
       "id": "bill",
@@ -291,6 +300,7 @@
       "en": "I need to …",
       "ru": "Сказать, какое дело нужно сделать",
       "example": "I need to cook today.",
+      "translation": "Мне нужно …",
       "initialStage": "working"
     },
     {
@@ -298,6 +308,7 @@
       "en": "I will …",
       "ru": "Рассказать о плане или пообещать",
       "example": "I will call you later.",
+      "translation": "Я … / Я сделаю …",
       "initialStage": "working"
     },
     {
@@ -305,6 +316,7 @@
       "en": "Can I have …?",
       "ru": "Вежливо попросить предмет или напиток",
       "example": "Can I have the bill, please?",
+      "translation": "Можно мне …?",
       "initialStage": "working"
     },
     {
@@ -312,6 +324,7 @@
       "en": "I would like …",
       "ru": "Вежливо сказать, чего хочется",
       "example": "I would like a cup of tea.",
+      "translation": "Я хотел бы …",
       "initialStage": "working"
     },
     {
@@ -319,6 +332,7 @@
       "en": "I can …",
       "ru": "Сказать, что можешь сделать",
       "example": "I can go later.",
+      "translation": "Я могу …",
       "initialStage": "working"
     },
     {
@@ -326,6 +340,7 @@
       "en": "I have to …",
       "ru": "Объяснить, что нужно сделать по обстоятельствам",
       "example": "I have to finish my work.",
+      "translation": "Мне приходится …",
       "initialStage": "working"
     },
     {
@@ -333,6 +348,7 @@
       "en": "I am not sure.",
       "ru": "Сказать, что не уверен",
       "example": "I am not sure I can go today.",
+      "translation": "Я не уверен.",
       "initialStage": "working"
     },
     {
@@ -340,6 +356,7 @@
       "en": "I will try to …",
       "ru": "Сказать, что постараешься что-то сделать",
       "example": "I will try to call you.",
+      "translation": "Я постараюсь …",
       "initialStage": "working"
     },
     {
@@ -347,6 +364,7 @@
       "en": "one more …",
       "ru": "Попросить ещё один предмет",
       "example": "I need one more towel.",
+      "translation": "ещё один …",
       "wins": 1,
       "status": "в работе",
       "initialStage": "working"
@@ -356,6 +374,7 @@
       "en": "a cup of …",
       "ru": "Указать количество напитка",
       "example": "Can I have a cup of tea?",
+      "translation": "чашка …",
       "wins": 0,
       "status": "в работе",
       "initialStage": "working"
@@ -365,6 +384,7 @@
       "en": "a bottle of …",
       "ru": "Указать количество в бутылках",
       "example": "I need a bottle of water.",
+      "translation": "бутылка …",
       "wins": 0,
       "status": "в работе",
       "initialStage": "working"
@@ -374,6 +394,7 @@
       "en": "a question for …",
       "ru": "Указать, кому адресован вопрос",
       "example": "I have a question for you.",
+      "translation": "вопрос к …",
       "wins": 0,
       "status": "в работе",
       "initialStage": "working"
@@ -383,6 +404,7 @@
       "en": "My name is …",
       "ru": "Представиться и назвать своё имя",
       "example": "My name is Alex.",
+      "translation": "Меня зовут …",
       "demo": true,
       "initialStage": "archived"
     }
@@ -418,6 +440,10 @@
         "later",
         "finish"
       ],
+      "interests": [
+        "Бытовое общение",
+        "Поездки"
+      ],
       "situations": "Просили полотенце в гостинице, обсуждали домашние дела и планы на вечер.",
       "result": "Самостоятельно попросил ещё одно полотенце и рассказал о готовке, звонке и отдыхе.",
       "practice": "После will и can ставь глагол в исходной форме. Вспомни разницу между later и soon.",
@@ -441,6 +467,7 @@
         "my-name-is"
       ],
       "review": [],
+      "interests": [],
       "demo": true,
       "situations": "Пример вводного занятия — назвать своё имя и познакомиться с местоимениями she, he, it.",
       "result": "Для демонстрации простые записи помещены в личный архив.",

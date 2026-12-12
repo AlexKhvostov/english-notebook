@@ -1,5 +1,6 @@
 import snapshot from '../content/course.json'
 export const { words, patterns, lessons } = snapshot
+export const learner = snapshot.profile || {name:'Алексей',occupation:'',interests:[]}
 export const catalogs = { words, patterns }
 export const titles = { home:'Главная', lessons:'Уроки', words:'Словарь', patterns:'Конструкции', review:'Повторение' }
 export const palette = { words:'mint', patterns:'peach', lessons:'lilac' }

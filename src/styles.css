@@ -157,3 +157,34 @@
   .stage-summary a+a {border-left:1px solid #e0e5e8}
   .stage-summary b {font-size:21px;line-height:1.1}
   .stage-summary span {font-size:12px;color:var(--muted)}
+  .direction-tabs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding:3px;border:1px solid #bdc9d7;border-radius:10px;background:#e2e7f2}
+  .direction-tabs button {min-height:44px;border:0;border-radius:7px;padding:5px 8px;background:transparent;font-size:14px;font-weight:650}
+  .direction-tabs button[aria-pressed="true"] {background:var(--indigo);color:white}
+  .recall-guide {display:flex;flex-wrap:wrap;gap:3px 12px;font-size:12px;color:var(--muted)}
+  .recall-line {gap:3px;align-items:start}
+  .recall-line .study-disclosure {min-height:48px}
+  .recall-line .row-copy small {font-size:12px;color:var(--muted)}
+  .recall-button {width:44px;padding:6px;flex-shrink:0;margin-top:2px;font-size:23px;line-height:1}
+  .recalled {color:#21603e;background:#f4faf5}
+  .forgotten {color:#8f3f36;background:#fff8f6}
+  .recalled.selected {background:#c7e8d1;border-color:#699979}
+  .forgotten.selected {background:#f4d9d2;border-color:#ba887c}
+  .study-answer {background:#e5f1e9;border-top:1px solid #c1d7c8;box-shadow:inset 3px 0 #73a38a}
+  .pattern-entry .study-answer {background:#fff0de;border-color:#e8cfb3;box-shadow:inset 3px 0 #c29765}
+  .answer-line {display:flex;align-items:center;gap:8px;padding:5px 8px 5px 12px}
+  .answer-line p {flex:1;min-width:0;font-size:16px;font-weight:650}
+  .answer-line .speech-control {margin-top:0}
+  .study-answer .study-item-example {border-top:1px solid #cedfd1;background:transparent;box-shadow:none}
+  .pattern-entry .study-answer .study-item-example {border-color:#ead8c0;background:transparent;box-shadow:none}
+  .usage-note {padding:0 12px 6px;color:var(--muted);font-size:13px}
+  .learner-profile {border:1px solid #bfc7db;border-radius:14px;background:#e3e7f7;overflow:hidden}
+  .learner-identity {display:flex;align-items:center;gap:10px;padding:12px}
+  .learner-identity>div {min-width:0}
+  .learner-identity h2 {font-size:21px}
+  .learner-identity p {margin-top:2px;font-size:14px;color:#4a5571}
+  .learner-avatar {display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--indigo);color:white;font-size:23px;font-weight:650;flex-shrink:0}
+  .interest-stats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px 0;background:#f6f7fe;border-top:1px solid #cad1e7}
+  .interest-stats span {display:grid;align-content:start;gap:2px;padding:0 9px;font-size:12px}
+  .interest-stats span+span {border-left:1px solid #d5dbea}
+  .interest-stats b {font-size:20px;line-height:1.1}
+  .interest-note {padding:6px 10px;background:#f6f7fe;font-size:12px;color:var(--muted)}

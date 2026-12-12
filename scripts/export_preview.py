@@ -38,7 +38,7 @@ def unique(items, field):
 
 
 def merge_snapshot(published, fresh):
-    result = {}
+    result = {key: value for key, value in fresh.items() if key not in ("words", "patterns", "lessons")}
     for group in ("words", "patterns", "lessons"):
         old = {item["id"]: item for item in published[group]}
         if len(old) != len(published[group]):
@@ -69,8 +69,8 @@ def build():
             raise ValueError(f"Повторная запись: {en}")
         vocab[en] = dict(id=key(en), en=en, ru=ru, example=example, wins=int(wins), status=status)
     patterns, linked = [], set()
-    for ident, en, ru, example, source in rows(read(ROOT / "progress/topics.md"), "Ключ", 5):
-        pattern = dict(id=ident, en=en, ru=ru, example=example)
+    for ident, en, ru, example, source, translation in rows(read(ROOT / "progress/topics.md"), "Ключ", 6):
+        pattern = dict(id=ident, en=en, ru=ru, example=example, translation=translation)
         if source != "—":
             if source in linked:
                 raise ValueError(f"Повторная связь конструкции: {source}")
@@ -83,8 +83,8 @@ def build():
         item = dict(id=key(en), en=en, ru=ru, example=example, demo=True, initialStage="archived")
         vocab[en] = item
         words.append(item)
-    for ident, en, ru, example in rows(read(ROOT / "progress/topics.md"), "Демоключ", 4):
-        patterns.append(dict(id=ident, en=en, ru=ru, example=example, demo=True, initialStage="archived"))
+    for ident, en, ru, example, translation in rows(read(ROOT / "progress/topics.md"), "Демоключ", 5):
+        patterns.append(dict(id=ident, en=en, ru=ru, example=example, translation=translation, demo=True, initialStage="archived"))
     for item in words + patterns:
         item.setdefault("initialStage", "new" if item.get("status") == "новая" else "working")
     unique(words, "id")
@@ -104,6 +104,10 @@ def build():
             if not block:
                 raise ValueError(f"{path}: заполните блок JSON")
             data = json.loads(block[1])
+            interests = data.get("interests", [])
+            if not isinstance(interests, list) or not all(isinstance(v, str) and v for v in interests):
+                raise ValueError(f"{path}: неверные интересы урока")
+            lesson["interests"] = list(dict.fromkeys(interests))
             if data.get("demo") is True:
                 lesson["demo"] = True
             for field in ("title", "situations", "result", "practice"):
@@ -131,7 +135,13 @@ def build():
         lessons.append(lesson)
     unique(lessons, "date")
     unique(lessons, "id")
-    return dict(words=words, patterns=patterns, lessons=sorted(lessons, key=lambda item: item["date"], reverse=True))
+    source_profile = json.loads(read(ROOT / "course/learner.json"))
+    profile = {field: source_profile[field] for field in ("name", "occupation", "interests")}
+    if not all(isinstance(profile[field], str) for field in ("name", "occupation")):
+        raise ValueError("Неверные поля профиля")
+    if not isinstance(profile["interests"], list) or not all(isinstance(v, str) for v in profile["interests"]):
+        raise ValueError("Неверные интересы профиля")
+    return dict(profile=profile, words=words, patterns=patterns, lessons=sorted(lessons, key=lambda item: item["date"], reverse=True))
 
 
 def main():

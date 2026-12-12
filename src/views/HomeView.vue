@@ -1,6 +1,8 @@
 <script setup>
 import { computed } from 'vue'
 import ContentPanel from '../components/ContentPanel.vue'
+import LearnerProfile from '../components/LearnerProfile.vue'
+import CatalogRow from '../components/CatalogRow.vue'
 import { words, patterns, lessons, dayLabel } from '../data.js'
 import { review, filters } from '../state.js'
 import { itemStage, studyStages } from '../studyProgress.js'
@@ -19,12 +21,14 @@ function restart(){
 </script>
 <template>
   <h1>Мой английский</h1><div class="flow">
+    <LearnerProfile/>
     <ContentPanel title="Занятия" tone="lilac">
       <template #extra><RouterLink to="/lessons" class="header-link">Все уроки ›</RouterLink></template>
       <div class="lesson-overview">
         <div class="lesson-count"><b>{{ realLessons.length }}</b><span>{{ dayNoun }}</span></div>
-        <RouterLink v-if="latest" class="last-lesson" :to="'/lessons/'+latest.id"><small>Последний урок · {{ dayLabel(latest.date) }}</small><strong>{{ latest.title }} <span aria-hidden="true">›</span></strong></RouterLink>
+        <p class="last-lesson">Слова и конструкции<br><small>из твоих занятий</small></p>
       </div>
+      <CatalogRow v-for="lesson in realLessons.slice(0,3)" :key="lesson.id" :title="dayLabel(lesson.date)" :subtitle="lesson.title" :to="'/lessons/'+lesson.id"/>
       <p v-if="demoLessons" class="overview-note">В журнале также есть демонстрационный урок.</p>
     </ContentPanel>
     <section class="material-overview">
