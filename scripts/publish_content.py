@@ -146,6 +146,8 @@ def publication_lock():
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser()
     parser.add_argument("mode", choices=["mark", "publish", "prepare-first"])
     args = parser.parse_args()
