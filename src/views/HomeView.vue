@@ -39,5 +39,3 @@ function restart(){
     <RouterLink v-if="latest?.review.length" class="review-hero" to="/review" @click="restart"><span class="label">Повторение</span><br><strong class="hero-action">Вспомнить {{ latest.review.length }} слова</strong><span class="deck" aria-hidden="true"><i></i><i></i><b>?</b></span></RouterLink>
   </div>
 </template>
-
-

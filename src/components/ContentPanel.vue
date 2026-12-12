@@ -9,4 +9,3 @@ defineProps({ title:String, tone:String })
     <slot/>
   </section>
 </template>
-

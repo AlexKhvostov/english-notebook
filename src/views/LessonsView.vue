@@ -29,5 +29,3 @@ onMounted(async()=>{
     <p v-if="!lessons.length">Здесь появится первое занятие.</p>
   </div>
 </template>
-
-

@@ -30,4 +30,3 @@ const actions = {
     </div>
   </article>
 </template>
-

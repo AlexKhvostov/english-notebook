@@ -25,4 +25,3 @@ const router = createRouter({
 })
 router.afterEach(to => { document.title=(titles[to.path.split('/')[1]] || 'Главная')+' · Мой английский' })
 export default router
-

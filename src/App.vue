@@ -7,4 +7,3 @@ import { lessons, dayLabel } from './data.js'
   <main><RouterView/></main>
   <BottomNav/>
 </template>
-

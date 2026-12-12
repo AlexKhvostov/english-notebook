@@ -24,4 +24,3 @@ const groups=computed(()=>[
     </div>
 
 </template>
-

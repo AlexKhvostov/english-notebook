@@ -14,4 +14,3 @@ const statusId = useId()
     <span v-if="status" :id="statusId" class="speech-feedback" role="status">{{ status }}</span>
   </span>
 </template>
-

@@ -18,4 +18,3 @@ const active = id => route.path.startsWith('/'+id) || (id==='home' && route.path
     </div>
   </nav>
 </template>
-

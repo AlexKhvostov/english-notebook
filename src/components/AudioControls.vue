@@ -8,4 +8,3 @@ defineProps({text:String,example:String,expression:Boolean})
     <SpeechButton :text="example" label="Слушать пример"/>
   </div>
 </template>
-

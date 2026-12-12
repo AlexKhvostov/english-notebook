@@ -19,4 +19,3 @@ const contentId = useId()
     </div>
   </article>
 </template>
-

@@ -69,4 +69,3 @@ export function setItemStage(tab, item, stage) {
 window.addEventListener('storage', event => {
   if (event.key === storageKey || event.key === null) progress.catalogs = readProgress()
 })
-

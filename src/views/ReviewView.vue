@@ -18,4 +18,3 @@ function next(){review.index++;review.shown=false}
   </ContentPanel>
   <ContentPanel v-else title="Подборка пройдена" tone="mint"><div class="body"><p>Применение слов проверим на уроке.</p><RouterLink class="button primary" to="/home">На главную</RouterLink></div></ContentPanel>
 </template>
-

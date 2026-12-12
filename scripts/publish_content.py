@@ -93,6 +93,7 @@ def publish(first_release=False):
     fresh = build()
     baseline = {"words": [], "patterns": [], "lessons": []} if first_release else published_snapshot()
     merged = merge_snapshot(baseline, fresh)
+    content_changed = json.dumps(baseline, sort_keys=True) != json.dumps(merged, sort_keys=True)
     if before != fingerprint():
         raise RuntimeError("Учебные файлы менялись во время экспорта. Повторите проверку.")
     atomic_write(SNAPSHOT, merged)
@@ -107,16 +108,21 @@ def publish(first_release=False):
             git("add", "--", "content/course.json")
             git("commit", "-m", "Update learning content " + now()[:10])
         # Also retries a prior successful commit whose push failed.
-        git("push", "origin", "main")
+        remote = git("ls-remote", "origin", "refs/heads/main").split()[0]
+        unpushed = git("rev-parse", "HEAD") != remote
+        if unpushed:
+            git("push", "origin", "main")
         wait_for_site(merged)
     elif baseline != merged:
         print("Первый снимок подготовлен. Отправка исходников выполняется отдельно.")
         return
     changed_during_publish = before != fingerprint()
+    updated = content_changed or unpushed
+    state = read_state()
     state.update(pending=changed_during_publish, checked_at=now(),
-                 published_at=now(), published_source_hash=before,
+                 published_at=now() if updated else state.get("published_at", now()), published_source_hash=before,
                  commit=git("rev-parse", "HEAD"), site_url=SITE,
-                 result="published" if not changed_during_publish else "published_with_new_pending_changes")
+                 result=("published" if updated else "unchanged") if not changed_during_publish else "published_with_new_pending_changes")
     atomic_write(STATE, state)
     print("Публикация проверена. Pending =", changed_during_publish)
 

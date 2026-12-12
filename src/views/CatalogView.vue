@@ -92,4 +92,3 @@ function resetSearch() { filters[props.tab] = '' }
     </ContentPanel>
   </div>
 </template>
-
