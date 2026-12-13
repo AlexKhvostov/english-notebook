@@ -99,3 +99,26 @@ test('gesture accepts deliberate horizontal drags, ignores taps, scrolls and aud
   swipe.down(event(0,0,{classList:{contains:()=>false}}));swipe.move(event(100));swipe.end(event(100))
   assert.equal(answers.length,2)
 })
+
+test('touch capture transfer from a child keeps the card gesture active',async()=>{
+  const {useSwipe}=await load('composables/useSwipe.js')
+  const answers=[]
+  const swipe=useSwipe(value=>answers.push(value))
+  let captured=false
+  const card={getBoundingClientRect:()=>({width:300}),setPointerCapture(){captured=true},hasPointerCapture:()=>captured,releasePointerCapture(){captured=false}}
+  const child={closest:()=>null}
+  const event=x=>({pointerId:2,isPrimary:true,button:0,clientX:x,clientY:0,target:child,currentTarget:card})
+  swipe.down(event(0))
+  swipe.move(event(25))
+  swipe.lostCapture(event(25))
+  assert.equal(swipe.dragging.value,true)
+  swipe.move(event(100))
+  swipe.end(event(100))
+  assert.deepEqual(answers,[true])
+  swipe.down(event(0))
+  swipe.move(event(25))
+  swipe.lostCapture({...event(25),target:card})
+  swipe.end(event(100))
+  assert.deepEqual(answers,[true])
+  assert.equal(swipe.offset.value,0)
+})

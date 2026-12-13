@@ -15,6 +15,7 @@ const busy = ref(false)
 const exiting = ref(null)
 const notice = ref('')
 const cardArea = ref(null)
+const helpDialog = ref(null)
 let timer
 const working = computed(()=>words.filter(item=>itemStage('words',item)==='working'))
 const wordNoun = computed(()=>({one:'слово',few:'слова',many:'слов',other:'слова'}[new Intl.PluralRules('ru').select(working.value.length)]))
@@ -73,11 +74,12 @@ onBeforeUnmount(()=>clearTimeout(timer))
 start()
 </script>
 <template>
-  <div class="swipe-heading"><h1>Свайп</h1><span>Слова в работе · {{ working.length }}</span></div>
-  <div class="flow swipe-page">
-    <TranslationDirection v-model="direction" :disabled="busy"/>
-    <p class="swipe-instructions"><span>← Не вспомнил</span><span>Вспомнил →</span></p>
-    <p v-if="progressError" role="alert" class="save-error">{{ progressError }}</p>
+  <div class="swipe-page">
+    <div class="swipe-toolbar">
+      <h1>Свайп</h1>
+      <TranslationDirection v-model="direction" compact :disabled="busy"/>
+      <button class="button swipe-help-button" aria-label="Как пользоваться свайпом" @click="helpDialog.showModal()">?</button>
+    </div>
     <div ref="cardArea" class="swipe-stage" :aria-busy="busy">
       <SwipeStudyCard v-if="current" :key="current.id+direction" :item="current" :direction="direction" :streak="recallResult('words',current).streak" :exiting="exiting" :disabled="busy" @answer="answer"/>
       <section v-else class="swipe-finish panel body">
@@ -91,11 +93,19 @@ start()
         <p v-else>Здесь появятся слова со статусом «В работе». Новые и архивные остаются в словаре.</p>
         <RouterLink class="button" to="/words">Открыть словарь</RouterLink>
       </section>
+      <p v-if="progressError" role="alert" class="save-error swipe-save-error">{{ progressError }}</p>
     </div>
     <div v-if="current" class="swipe-decisions">
       <button class="button swipe-no" :disabled="busy" @click="answer(false)"><span aria-hidden="true">←</span> Не вспомнил</button>
       <button class="button swipe-yes" :disabled="busy" @click="answer(true)">Вспомнил <span aria-hidden="true">→</span></button>
     </div>
-    <div class="swipe-footer"><small v-if="current">{{ index+1 }} / {{ queue.length }} в этом круге</small><p class="swipe-notice" role="status">{{ notice }}</p></div>
+    <p class="sr-only" role="status">{{ notice }}</p>
+    <dialog ref="helpDialog" class="swipe-help" aria-labelledby="swipe-help-title">
+      <div class="swipe-help-heading"><h2 id="swipe-help-title">Как повторять</h2><button class="button" aria-label="Закрыть подсказку" @click="helpDialog.close()">×</button></div>
+      <p>Вспомни перевод и нажми на карточку для проверки. Ещё одно нажатие скроет ответ.</p>
+      <p><b>Вправо — вспомнил.</b><br><b>Влево — не вспомнил.</b><br>Кнопки снизу делают то же самое.</p>
+      <p>Пять успехов подряд отправляют слово в архив. Ошибка сбрасывает серию. Здесь только слова «В работе».</p>
+      <small v-if="current">Карточка {{ index+1 }} из {{ queue.length }} · В работе {{ working.length }}</small>
+    </dialog>
   </div>
 </template>

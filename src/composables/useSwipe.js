@@ -48,10 +48,15 @@ export function useSwipe(onAnswer, disabled = () => false) {
   }
   function cancel(event) {
     if (event.pointerId !== pointer) return
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId)
     pointer = null
     dragging.value = false
     offset.value = 0
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId)
+  }
+  function lostCapture(event) {
+    // Touch can transfer implicit capture from a child to the card. The child's
+    // bubbling lostpointercapture must not cancel the card's active gesture.
+    if (event.target === event.currentTarget) cancel(event)
   }
   function click(event) {
     if (!moved) return
@@ -59,5 +64,5 @@ export function useSwipe(onAnswer, disabled = () => false) {
     event.stopPropagation()
     moved = false
   }
-  return {offset,dragging,down,move,end,cancel,click}
+  return {offset,dragging,down,move,end,cancel,lostCapture,click}
 }
