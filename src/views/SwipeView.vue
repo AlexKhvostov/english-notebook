@@ -3,7 +3,7 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import TranslationDirection from '../components/TranslationDirection.vue'
 import SwipeStudyCard from '../components/SwipeStudyCard.vue'
 import { words } from '../data.js'
-import { itemStage, recallResult, recordRecall, progressError } from '../studyProgress.js'
+import { itemStage, recallResult, recordRecall, progressError, getSwipeSession, saveSwipeSession } from '../studyProgress.js'
 
 const direction = ref('en-ru')
 const queue = ref([])
@@ -23,7 +23,13 @@ const current = computed(()=>queue.value[index.value])
 const complete = computed(()=>queue.value.length>0 && !current.value)
 
 function skipUnavailable() {
+  const before=index.value
   while (current.value && itemStage('words',current.value)!=='working') index.value++
+  if (before!==index.value) saveSwipeSession(session())
+}
+function session(changes={}) {
+  return {version:1,ids:queue.value.map(item=>item.id),index:index.value,direction:direction.value,
+    correct:correct.value,forgotten:forgotten.value,archived:archived.value,...changes}
 }
 function start() {
   queue.value = [...working.value]
@@ -34,6 +40,23 @@ function start() {
   index.value=0
   correct.value=forgotten.value=archived.value=0
   notice.value=''
+  saveSwipeSession(session())
+}
+function restore() {
+  const saved=getSwipeSession()
+  if (!saved || saved.version!==1 || !Array.isArray(saved.ids) || new Set(saved.ids).size!==saved.ids.length ||
+      !Number.isInteger(saved.index) || saved.index<0 || saved.index>saved.ids.length ||
+      !['correct','forgotten','archived'].every(key=>Number.isInteger(saved[key])&&saved[key]>=0)) return false
+  const records=saved.ids.map(id=>words.find(item=>item.id===id))
+  if (!records.every(Boolean)) return false
+  queue.value=records
+  index.value=saved.index
+  correct.value=saved.correct
+  forgotten.value=saved.forgotten
+  archived.value=saved.archived
+  direction.value=saved.direction==='ru-en'?'ru-en':'en-ru'
+  skipUnavailable()
+  return true
 }
 async function focusCard() {
   await nextTick()
@@ -48,7 +71,10 @@ function answer(remembered) {
   }
   busy.value=true
   const item = current.value
-  if (!recordRecall('words',item,remembered,{autoArchive:true})) {
+  const willArchive=remembered && recallResult('words',item).streak>=4
+  const nextSession=session({index:index.value+1,correct:correct.value+(remembered?1:0),
+    forgotten:forgotten.value+(remembered?0:1),archived:archived.value+(willArchive?1:0)})
+  if (!recordRecall('words',item,remembered,{autoArchive:true,session:nextSession})) {
     busy.value=false
     return
   }
@@ -71,7 +97,8 @@ watch(()=>current.value && itemStage('words',current.value),()=>{
   if (!busy.value) skipUnavailable()
 })
 onBeforeUnmount(()=>clearTimeout(timer))
-start()
+watch(direction,()=>saveSwipeSession(session()))
+if (!restore()) start()
 </script>
 <template>
   <div class="swipe-page">

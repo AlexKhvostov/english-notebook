@@ -14,6 +14,7 @@ from pathlib import Path
 
 from export_preview import build, merge_snapshot
 from github_api import request
+from read_progress import read_progress
 
 ROOT = Path(__file__).resolve().parents[2]
 APP = ROOT / "web-app"
@@ -88,6 +89,7 @@ def wait_for_site(expected):
 
 
 def publish(first_release=False):
+    read_progress(optional=True)
     state = read_state()
     before = fingerprint()
     fresh = build()

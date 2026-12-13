@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { createContext, SourceTextModule, SyntheticModule } from 'node:vm'
 import { reactive, ref } from 'vue'
+import { randomUUID } from 'node:crypto'
 
 const catalogs = {words:[
   {id:'word',initialStage:'working'},
@@ -10,22 +11,26 @@ const catalogs = {words:[
 ],patterns:[{id:'pattern',initialStage:'working'}]}
 
 async function load(path, storage) {
-  const context = createContext({localStorage:storage,window:{addEventListener(){}}})
-  const module = new SourceTextModule(await readFile(new URL('../src/'+path,import.meta.url),'utf8'),{context})
-  await module.link(specifier=> {
-    const values = specifier==='vue' ? {reactive,ref} : {catalogs}
-    return new SyntheticModule(Object.keys(values),function(){
-      for (const [key,value] of Object.entries(values)) this.setExport(key,value)
-    },{context})
-  })
+  const context = createContext({localStorage:storage,window:{addEventListener(){}},document:{addEventListener(){}},navigator:{},crypto:{randomUUID},URL,atob,setTimeout,clearTimeout})
+  const cache=new Map()
+  function synthetic(values) {return new SyntheticModule(Object.keys(values),function(){for(const [key,value] of Object.entries(values))this.setExport(key,value)},{context})}
+  async function source(url) {
+    if(cache.has(url.href))return cache.get(url.href)
+    const content=await readFile(url,'utf8')
+    const module=url.pathname.endsWith('.json')?synthetic({default:JSON.parse(content)}):new SourceTextModule(content,{context,identifier:url.href})
+    cache.set(url.href,module)
+    await module.link((specifier,parent)=>specifier==='vue'?synthetic({reactive,ref}):specifier==='./data.js'?synthetic({catalogs}):source(new URL(specifier,parent.identifier)))
+    return module
+  }
+  const module=await source(new URL('../src/'+path,import.meta.url))
   await module.evaluate()
   return module.namespace
 }
 function storage() {
   return {
-    value:JSON.stringify({version:1,words:{legacy:'archived'}}),fail:false,
-    getItem(){return this.value},
-    setItem(key,value){if(this.fail) throw Error('Storage unavailable');this.value=value}
+    values:new Map([['english-notebook.word-status.v1',JSON.stringify({version:1,words:{legacy:'archived'}})]]),fail:false,
+    getItem(key){return this.values.get(key)||null},
+    setItem(key,value){if(this.fail) throw Error('Storage unavailable');this.values.set(key,value)}
   }
 }
 
