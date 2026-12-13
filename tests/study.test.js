@@ -1,0 +1,101 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { createContext, SourceTextModule, SyntheticModule } from 'node:vm'
+import { reactive, ref } from 'vue'
+
+const catalogs = {words:[
+  {id:'word',initialStage:'working'},
+  {id:'legacy',initialStage:'working'}
+],patterns:[{id:'pattern',initialStage:'working'}]}
+
+async function load(path, storage) {
+  const context = createContext({localStorage:storage,window:{addEventListener(){}}})
+  const module = new SourceTextModule(await readFile(new URL('../src/'+path,import.meta.url),'utf8'),{context})
+  await module.link(specifier=> {
+    const values = specifier==='vue' ? {reactive,ref} : {catalogs}
+    return new SyntheticModule(Object.keys(values),function(){
+      for (const [key,value] of Object.entries(values)) this.setExport(key,value)
+    },{context})
+  })
+  await module.evaluate()
+  return module.namespace
+}
+function storage() {
+  return {
+    value:JSON.stringify({version:1,words:{legacy:'archived'}}),fail:false,
+    getItem(){return this.value},
+    setItem(key,value){if(this.fail) throw Error('Storage unavailable');this.value=value}
+  }
+}
+
+test('shared recall: list and swipe contribute to one streak; only swipe auto-archives',async()=>{
+  const saved=storage()
+  const api=await load('studyProgress.js',saved)
+  const item=catalogs.words[0]
+  assert.equal(api.itemStage('words',catalogs.words[1]),'archived')
+  assert.equal(api.setItemStage('words',item,'archived'),false)
+  for(let i=0;i<2;i++) assert.equal(api.recordRecall('words',item,true),true)
+  for(let i=0;i<3;i++) assert.equal(api.recordRecall('words',item,true,{autoArchive:true}),true)
+  assert.equal(api.recallResult('words',item).streak,5)
+  assert.equal(api.itemStage('words',item),'archived')
+  const reloaded=await load('studyProgress.js',saved)
+  assert.equal(reloaded.itemStage('words',item),'archived')
+  assert.equal(reloaded.recallResult('words',item).streak,5)
+  reloaded.recordRecall('words',item,false,{autoArchive:true})
+  assert.equal(reloaded.itemStage('words',item),'working')
+  assert.equal(reloaded.recallResult('words',item).streak,0)
+  assert.equal(reloaded.itemStage('words',catalogs.words[1]),'archived')
+  const pattern=catalogs.patterns[0]
+  for(let i=0;i<5;i++) reloaded.recordRecall('patterns',pattern,true)
+  assert.equal(reloaded.itemStage('patterns',pattern),'working')
+  assert.equal(reloaded.setItemStage('patterns',pattern,'archived'),true)
+})
+
+test('failed write preserves both streak and stage on the fifth swipe',async()=>{
+  const saved=storage()
+  const api=await load('studyProgress.js',saved)
+  const item=catalogs.words[0]
+  for(let i=0;i<4;i++) api.recordRecall('words',item,true,{autoArchive:true})
+  saved.fail=true
+  assert.equal(api.recordRecall('words',item,true,{autoArchive:true}),false)
+  assert.equal(api.itemStage('words',item),'working')
+  assert.equal(api.recallResult('words',item).streak,4)
+  assert.ok(api.progressError.value)
+})
+
+test('gesture accepts deliberate horizontal drags, ignores taps, scrolls and audio controls',async()=>{
+  const {useSwipe}=await load('composables/useSwipe.js')
+  const answers=[]
+  let blocked=false
+  const swipe=useSwipe(answer=>answers.push(answer),()=>blocked)
+  let captured=false
+  const surface={
+    getBoundingClientRect:()=>({width:300}),
+    setPointerCapture:()=>{captured=true},hasPointerCapture:()=>captured,
+    releasePointerCapture:()=>{captured=false}
+  }
+  const event=(x,y=0,control=null)=>({
+    pointerId:1,isPrimary:true,button:0,clientX:x,clientY:y,
+    target:{closest:()=>control},currentTarget:surface
+  })
+  function drag(x,y=0){swipe.down(event(0));swipe.move(event(x,y));swipe.end(event(x,y))}
+  swipe.down(event(0));swipe.end(event(0))
+  drag(40)
+  drag(100,130)
+  assert.equal(answers.length,0)
+  drag(100)
+  drag(-100)
+  assert.deepEqual(answers,[true,false])
+  let suppressed=false
+  swipe.click({preventDefault(){suppressed=true},stopPropagation(){}})
+  assert.equal(suppressed,true)
+  swipe.down(event(0));swipe.move(event(100));swipe.cancel(event(100));swipe.end(event(100))
+  assert.equal(answers.length,2)
+  assert.equal(swipe.offset.value,0)
+  blocked=true
+  drag(100)
+  blocked=false
+  swipe.down(event(0,0,{classList:{contains:()=>false}}));swipe.move(event(100));swipe.end(event(100))
+  assert.equal(answers.length,2)
+})

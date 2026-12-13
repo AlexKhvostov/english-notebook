@@ -71,7 +71,7 @@ export function setItemStage(tab,item,stage) {
   }
   return save(next => { next[tab][item.id] = stage })
 }
-export function recordRecall(tab,item,remembered) {
+export function recordRecall(tab,item,remembered,{autoArchive = false} = {}) {
   if (!known(tab,item)) return false
   return save(next => {
     const streak = next.recall[tab][item.id]?.streak || 0
@@ -81,6 +81,9 @@ export function recordRecall(tab,item,remembered) {
     }
     if (!remembered || (next[tab][item.id] || initial(item)) === 'new') {
       next[tab][item.id] = 'working'
+    }
+    if (autoArchive && remembered && next.recall[tab][item.id].streak >= 5) {
+      next[tab][item.id] = 'archived'
     }
   })
 }

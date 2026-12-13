@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import ContentPanel from '../components/ContentPanel.vue'
 import CatalogSearch from '../components/CatalogSearch.vue'
 import ExpandableStudyItem from '../components/ExpandableStudyItem.vue'
+import TranslationDirection from '../components/TranslationDirection.vue'
 import { catalogs, titles, palette, clean, lessons, dayLabel } from '../data.js'
 import { filters, translationDirection } from '../state.js'
 import { studyStages, itemStage, setItemStage, restoreItemStage, recordRecall, recallResult, progressError } from '../studyProgress.js'
@@ -88,10 +89,7 @@ const recallNotice = ref('')
   <h1>{{ titles[tab] }}</h1>
   <div class="flow">
     <RouterLink v-if="sourceLesson" class="back" :to="'/lessons/'+sourceLesson.id">‹ К уроку за {{ dayLabel(sourceLesson.date) }}</RouterLink>
-    <div class="direction-tabs" role="group" aria-label="Направление перевода">
-      <button :aria-pressed="direction==='en-ru'" @click="changeDirection('en-ru')">Английский → русский</button>
-      <button :aria-pressed="direction==='ru-en'" @click="changeDirection('ru-en')">Русский → английский</button>
-    </div>
+    <TranslationDirection :model-value="direction" @update:model-value="changeDirection"/>
     <div class="stage-tabs" aria-label="Состояние материала">
       <button v-for="stage in studyStages" :key="stage.id" :id="selectedStage===stage.id?'active-word-stage':undefined" :aria-pressed="selectedStage===stage.id" @click="selectStage(stage.id)">{{ stage.label }} <span>{{ stageCounts[stage.id] }}</span></button>
     </div>
